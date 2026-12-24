@@ -1,0 +1,57 @@
+{
+  "name": "LendLoop - 01 Request Notification (HMAC Verified)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lendloop-request",
+        "responseMode": "onReceived",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "id": "webhook-request",
+      "name": "Convex Loan Event Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nconst secret = $env.LENDLOOP_WEBHOOK_SECRET;\nif (!secret) {\n  throw new Error('Missing LENDLOOP_WEBHOOK_SECRET env variable');\n}\nconst item = $input.first();\nconst headers = item.json.headers || {};\nconst timestamp = String(headers['x-lendloop-timestamp'] || headers['X-LendLoop-Timestamp'] || '');\nconst signature = String(headers['x-lendloop-signature'] || headers['X-LendLoop-Signature'] || '').replace(/^sha256=/i, '');\nconst rawBody = item.binary?.data ? Buffer.from(item.binary.data.data, 'base64').toString('utf8') : JSON.stringify(item.json.body ?? {});\n\nconst nowSec = Math.floor(Date.now() / 1000);\nconst ts = Number(timestamp);\nif (!timestamp || !Number.isFinite(ts) || Math.abs(nowSec - ts) > 300) {\n  throw new Error('Invalid or expired X-LendLoop-Timestamp');\n}\nconst expected = crypto.createHmac('sha256', secret).update(`${timestamp}.${rawBody}`).digest('hex');\nif (expected.length !== signature.length || !crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(signature))) {\n  throw new Error('Invalid HMAC signature');\n}\nconst payload = JSON.parse(rawBody);\nreturn [{\n  json: {\n    idempotencyKey: payload.idempotencyKey,\n    eventType: payload.eventType,\n    recipientEmail: payload.recipientEmail,\n    recipientName: payload.recipientName,\n    toolName: payload.toolName,\n    status: payload.status,\n    startDate: payload.startDate,\n    endDate: payload.endDate,\n    message: `Hi ${payload.recipientName}, update for \"${payload.toolName}\": status is now ${payload.status} (${payload.startDate} to ${payload.endDate}).`\n  }\n}];"
+      },
+      "id": "verify-hmac",
+      "name": "Verify HMAC & Minimize Fields",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [500, 300],
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const n = $input.first().json;\nconsole.log('[LendLoop Notification]', JSON.stringify({ to: n.recipientEmail, event: n.eventType, idempotencyKey: n.idempotencyKey, message: n.message }));\nreturn [{ json: { notified: true, idempotencyKey: n.idempotencyKey, recipientEmail: n.recipientEmail, message: n.message } }];"
+      },
+      "id": "send-mock-notification",
+      "name": "Send Notification (Swap with Email/Slack Node)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [760, 300],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    }
+  ],
+  "connections": {
+    "Convex Loan Event Webhook": {
+      "main": [[{ "node": "Verify HMAC & Minimize Fields", "type": "main", "index": 0 }]]
+    },
+    "Verify HMAC & Minimize Fields": {
+      "main": [[{ "node": "Send Notification (Swap with Email/Slack Node)", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "LendLoop - 03 Error Handler"
+  },
+  "active": false
+}

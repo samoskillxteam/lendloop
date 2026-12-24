@@ -1,0 +1,32 @@
+{
+  "name": "LendLoop - 03 Error Handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "error-trigger",
+      "name": "Workflow Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const err = $input.first().json;\nconst alert = {\n  workflow: err.workflow?.name || 'unknown',\n  executionId: err.execution?.id || 'unknown',\n  lastNode: err.execution?.lastNodeExecuted || 'unknown',\n  message: err.execution?.error?.message || 'Unhandled n8n workflow error',\n  timestamp: new Date().toISOString()\n};\nconsole.error('[LENDLOOP_N8N_ALERT]', JSON.stringify(alert));\nreturn [{ json: alert }];"
+      },
+      "id": "log-error",
+      "name": "Emit Visible Alert (Wire to Email/Slack/Sentry)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [520, 300]
+    }
+  ],
+  "connections": {
+    "Workflow Error Trigger": {
+      "main": [[{ "node": "Emit Visible Alert (Wire to Email/Slack/Sentry)", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
