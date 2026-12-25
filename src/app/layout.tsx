@@ -3,8 +3,8 @@ import { Providers } from "@/components/Providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "LendLoop — Borrow what you need. Lend what you don't.",
-  description: "Neighborhood tool-lending board with RBAC and HMAC-signed n8n workflow automation.",
+  title: "LendLoop — Samson Nnah's Workplace",
+  description: "Neighborhood tool-lending board with Clerk auth, Convex RBAC, and HMAC-signed n8n workflow automation.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -5,6 +5,7 @@ import { useMutation, useQuery } from "convex/react";
 import { UserButton } from "@clerk/nextjs";
 import { BadgeCheck, Shield, Trash2, Wrench } from "lucide-react";
 import { api, CATEGORIES, CONDITIONS, categoryLabel } from "@/lib/convexApi";
+import { LendLoopLogo, N8nLogo } from "./BrandLogos";
 
 type Tab = "browse" | "my_listings" | "my_requests" | "incoming" | "admin";
 
@@ -121,19 +122,29 @@ export function MemberDashboard() {
   return (
     <div className="mx-auto max-w-5xl px-6 py-8">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-6">
-        <div>
-          <div className="flex items-center gap-2">
-            <Wrench className="h-5 w-5 text-slate-900" />
-            <h1 className="text-xl font-bold text-slate-900">LendLoop</h1>
-            {me.role === "admin" ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
-                <Shield className="h-3 w-3" /> Admin
+        <div className="flex items-center gap-3">
+          <LendLoopLogo size={38} />
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-xl font-bold text-slate-900">LendLoop</h1>
+              <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
+                Samson Nnah&apos;s Workplace
               </span>
-            ) : null}
+              {me.role === "admin" ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 border border-emerald-200">
+                  <Shield className="h-3 w-3" /> Admin
+                </span>
+              ) : null}
+            </div>
+            <p className="text-xs text-slate-500">Signed in as {me.displayName} ({me.email})</p>
           </div>
-          <p className="text-xs text-slate-500">Signed in as {me.displayName} ({me.email})</p>
         </div>
-        <UserButton />
+        <div className="flex items-center gap-3">
+          <div className="hidden rounded-lg border border-rose-200 bg-rose-50/70 px-2 py-1 sm:block">
+            <N8nLogo />
+          </div>
+          <UserButton />
+        </div>
       </header>
 
       <nav className="mt-6 flex flex-wrap gap-2">
@@ -182,8 +193,37 @@ export function MemberDashboard() {
             </select>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            {(browseTools ?? []).map((t: any) => (
+          {browseTools === undefined ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {[1, 2].map((i) => (
+                <div key={i} className="h-32 animate-pulse rounded-xl border border-slate-200 bg-slate-100" />
+              ))}
+            </div>
+          ) : browseTools.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-600">
+                <Wrench className="h-6 w-6" />
+              </div>
+              <h3 className="mt-3 text-sm font-semibold text-slate-900">
+                {categoryFilter === "all"
+                  ? "No tools listed in Samson Nnah's Workplace yet"
+                  : `No tools found in ${categoryLabel(categoryFilter)}`}
+              </h3>
+              <p className="mt-1 text-xs text-slate-500">
+                {categoryFilter === "all"
+                  ? "Add your first tool in My listings, or seed demo tools with: npx convex run seed:seedDemoData"
+                  : "Try selecting All categories or publish a tool in this category."}
+              </p>
+              <button
+                onClick={() => (categoryFilter === "all" ? setTab("my_listings") : setCategoryFilter("all"))}
+                className="mt-4 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+              >
+                {categoryFilter === "all" ? "List your first tool" : "Show all categories"}
+              </button>
+            </div>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {browseTools.map((t: any) => (
               <article key={t._id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -267,7 +307,8 @@ export function MemberDashboard() {
                 </div>
               </article>
             ))}
-          </div>
+            </div>
+          )}
         </section>
       ) : null}
 

@@ -24,6 +24,8 @@ It demonstrates server-enforced role-based access control (RBAC), strict public/
 
 ## Core Features
 
+> **Samson Nnah's Workplace** — designed and implemented by Samson C. A. Nnah (`https://samsonnnah.name.ng/`).
+
 ### Public Read-Only Experience (`/`)
 - Displays available neighborhood tools fetched via `tools.listPublicCatalog`.
 - **Strict data minimization:** returns **only** `{ _id, name, category }` - zero owner names, emails, descriptions, IDs, or loan history are queried or exposed to unauthenticated visitors.
@@ -189,7 +191,13 @@ docker compose up -d
 
 *Note: Zero secrets or credentials are committed in code or exported workflow JSON files. Workflows read `$env.LENDLOOP_WEBHOOK_SECRET` and `$env.CONVEX_HTTP_SITE_URL` from the container environment.*
 
-### 5. Run the Next.js app
+### 5. Seed demo data (optional, recommended for testing)
+```bash
+npx convex run seed:seedDemoData
+```
+Loads 6 neighborhood tools, 2 demo neighbors, 1 pending incoming request, and 1 **overdue approved loan** (for testing n8n workflow `02` Overdue Reminders + idempotency). Because `seedDemoData` is an `internalMutation`, browser clients can never trigger it.
+
+### 6. Run the Next.js app
 ```bash
 npm run dev
 ```
