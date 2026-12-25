@@ -6,6 +6,10 @@ LendLoop is a neighborhood tool-lending board built with **Next.js (App Router)*
 
 It demonstrates server-enforced role-based access control (RBAC), strict public/private data minimization, bidirectional **HMAC-SHA256** webhook authentication with replay protection, idempotent status write-backs, retry/error-handling workflows, and a visible per-loan automation activity timeline.
 
+## Preview
+
+![LendLoop landing page showing Samson Nnah's Workplace, n8n workflow panel, and public read-only tool shelf](docs/screenshots/landing-page.png)
+
 ---
 
 ## Table of Contents
