@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { UserButton } from "@clerk/nextjs";
-import { BadgeCheck, Shield, Trash2, Wrench } from "lucide-react";
+import { BadgeCheck, Shield, Trash2 } from "lucide-react";
 import { api, CATEGORIES, CONDITIONS, categoryLabel } from "@/lib/convexApi";
 import { LendLoopLogo, N8nLogo } from "./BrandLogos";
 
@@ -81,10 +81,10 @@ export function MemberDashboard() {
     try {
       if (editingId) {
         await updateTool({ toolId: editingId, ...newTool });
-        notify("Listing updated.");
+        notify("Changes saved.");
       } else {
         await createTool(newTool);
-        notify("Tool listed.");
+        notify("Tool published.");
       }
       setEditingId(null);
       setNewTool({ name: "", category: "power_tools", condition: "good", description: "" });
@@ -97,7 +97,7 @@ export function MemberDashboard() {
     try {
       await requestBorrow({ toolId, ...dates });
       setBorrowTarget(null);
-      notify("Borrow request submitted.");
+      notify("Borrow request sent.");
     } catch (err) {
       fail(err);
     }
@@ -105,8 +105,8 @@ export function MemberDashboard() {
 
   if (!me) {
     return (
-      <div className="mx-auto max-w-4xl px-6 py-16 text-center text-sm text-slate-600">
-        Syncing your LendLoop profile…
+      <div className="mx-auto max-w-5xl px-6 py-16 text-sm text-zinc-600">
+        Loading your LendLoop profile...
       </div>
     );
   }
@@ -120,333 +120,361 @@ export function MemberDashboard() {
   ];
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-8">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-6">
-        <div className="flex items-center gap-3">
-          <LendLoopLogo size={38} />
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-bold text-slate-900">LendLoop</h1>
-              <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
-                Samson Nnah&apos;s Workplace
-              </span>
-              {me.role === "admin" ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 border border-emerald-200">
-                  <Shield className="h-3 w-3" /> Admin
+    <div className="min-h-screen bg-white text-zinc-900">
+      <header className="border-b border-zinc-200">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+          <div className="flex items-center gap-3">
+            <LendLoopLogo size={32} />
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="font-display text-lg font-bold tracking-tight text-zinc-900">
+                  LendLoop
+                </h1>
+                <span className="text-xs font-medium text-zinc-500">
+                  Samson Nnah&apos;s Workplace
                 </span>
-              ) : null}
+                {me.role === "admin" ? (
+                  <span className="inline-flex items-center gap-1 rounded bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-700">
+                    <Shield className="h-3 w-3 text-[#0052CC]" /> Admin
+                  </span>
+                ) : null}
+              </div>
+              <p className="text-xs text-zinc-500">
+                {me.displayName} ({me.email})
+              </p>
             </div>
-            <p className="text-xs text-slate-500">Signed in as {me.displayName} ({me.email})</p>
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="hidden sm:block">
+              <N8nLogo />
+            </div>
+            <UserButton />
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="hidden rounded-lg border border-rose-200 bg-rose-50/70 px-2 py-1 sm:block">
-            <N8nLogo />
-          </div>
-          <UserButton />
-        </div>
+
+        <nav className="mx-auto flex max-w-5xl gap-6 overflow-x-auto px-6" aria-label="Dashboard sections">
+          {tabs.map((t) => {
+            const active = tab === t.id;
+            return (
+              <button
+                key={t.id}
+                onClick={() => setTab(t.id)}
+                className={`whitespace-nowrap border-b-2 py-3 text-sm font-medium transition ${
+                  active
+                    ? "border-[#0052CC] text-zinc-900"
+                    : "border-transparent text-zinc-500 hover:border-zinc-300 hover:text-zinc-900"
+                }`}
+              >
+                {t.label}
+              </button>
+            );
+          })}
+        </nav>
       </header>
 
-      <nav className="mt-6 flex flex-wrap gap-2">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            onClick={() => setTab(t.id)}
-            className={`rounded-lg px-3.5 py-2 text-sm font-medium transition ${
-              tab === t.id
-                ? "bg-slate-900 text-white"
-                : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </nav>
+      <main className="mx-auto max-w-5xl px-6 py-8">
+        {feedback ? (
+          <p className="mb-6 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-900">
+            {feedback}
+          </p>
+        ) : null}
+        {error ? (
+          <p className="mb-6 rounded-md border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-900">
+            {error}
+          </p>
+        ) : null}
 
-      {feedback ? (
-        <p className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-800">
-          {feedback}
-        </p>
-      ) : null}
-      {error ? (
-        <p className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-800">
-          {error}
-        </p>
-      ) : null}
-
-      {tab === "browse" ? (
-        <section className="mt-6">
-          <div className="mb-4 flex items-center gap-3">
-            <label htmlFor="catFilter" className="text-sm font-medium text-slate-700">
-              Filter by category:
-            </label>
-            <select
-              id="catFilter"
-              value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"
-            >
-              <option value="all">All categories</option>
-              {CATEGORIES.map((c) => (
-                <option key={c.value} value={c.value}>{c.label}</option>
-              ))}
-            </select>
-          </div>
-
-          {browseTools === undefined ? (
-            <div className="grid gap-4 sm:grid-cols-2">
-              {[1, 2].map((i) => (
-                <div key={i} className="h-32 animate-pulse rounded-xl border border-slate-200 bg-slate-100" />
-              ))}
-            </div>
-          ) : browseTools.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-600">
-                <Wrench className="h-6 w-6" />
-              </div>
-              <h3 className="mt-3 text-sm font-semibold text-slate-900">
-                {categoryFilter === "all"
-                  ? "No tools listed in Samson Nnah's Workplace yet"
-                  : `No tools found in ${categoryLabel(categoryFilter)}`}
-              </h3>
-              <p className="mt-1 text-xs text-slate-500">
-                {categoryFilter === "all"
-                  ? "Add your first tool in My listings, or seed demo tools with: npx convex run seed:seedDemoData"
-                  : "Try selecting All categories or publish a tool in this category."}
-              </p>
-              <button
-                onClick={() => (categoryFilter === "all" ? setTab("my_listings") : setCategoryFilter("all"))}
-                className="mt-4 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-              >
-                {categoryFilter === "all" ? "List your first tool" : "Show all categories"}
-              </button>
-            </div>
-          ) : (
-            <div className="grid gap-4 sm:grid-cols-2">
-              {browseTools.map((t: any) => (
-              <article key={t._id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="font-semibold text-slate-900">{t.name}</h3>
-                    <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
-                      <span>{categoryLabel(t.category)}</span>
-                      <span>·</span>
-                      <span>{t.condition}</span>
-                      <span>·</span>
-                      <span>{t.ownerDisplayName}</span>
-                      {t.ownerTrusted ? (
-                        <span className="inline-flex items-center gap-0.5 text-emerald-700">
-                          <BadgeCheck className="h-3.5 w-3.5" /> Trusted
-                        </span>
-                      ) : null}
-                    </p>
-                  </div>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                      t.availability === "available"
-                        ? "bg-emerald-50 text-emerald-700"
-                        : "bg-amber-50 text-amber-700"
-                    }`}
-                  >
-                    {t.availability === "available" ? "Available" : "On loan"}
-                  </span>
-                </div>
-                <p className="mt-2 text-sm text-slate-600">{t.description}</p>
-
-                <div className="mt-4 flex flex-wrap items-center gap-2">
-                  {t.ownerId !== me._id ? (
-                    borrowTarget === t._id ? (
-                      <div className="flex w-full flex-col gap-2 rounded-lg bg-slate-50 p-3">
-                        <div className="flex gap-2">
-                          <input
-                            type="date"
-                            value={dates.startDate}
-                            onChange={(e) => setDates({ ...dates, startDate: e.target.value })}
-                            className="w-full rounded border border-slate-300 px-2 py-1 text-xs"
-                          />
-                          <input
-                            type="date"
-                            value={dates.endDate}
-                            onChange={(e) => setDates({ ...dates, endDate: e.target.value })}
-                            className="w-full rounded border border-slate-300 px-2 py-1 text-xs"
-                          />
-                        </div>
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => handleBorrow(t._id)}
-                            className="rounded bg-slate-900 px-3 py-1.5 text-xs font-medium text-white"
-                          >
-                            Confirm request
-                          </button>
-                          <button
-                            onClick={() => setBorrowTarget(null)}
-                            className="rounded border border-slate-300 px-3 py-1.5 text-xs"
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <button
-                        onClick={() => setBorrowTarget(t._id)}
-                        className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800"
-                      >
-                        Request to borrow
-                      </button>
-                    )
-                  ) : null}
-
-                  {me.role === "admin" ? (
-                    <button
-                      onClick={() => deleteTool({ toolId: t._id }).then(() => notify("Listing removed by admin.")).catch(fail)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1.5 text-xs text-red-700 hover:bg-red-50"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" /> Remove
-                    </button>
-                  ) : null}
-                </div>
-              </article>
-            ))}
-            </div>
-          )}
-        </section>
-      ) : null}
-
-      {tab === "my_listings" ? (
-        <section className="mt-6 grid gap-6 md:grid-cols-[320px_1fr]">
-          <form onSubmit={handleSaveTool} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
-            <h2 className="font-semibold text-slate-900">{editingId ? "Edit tool" : "List a tool"}</h2>
-            <input
-              required
-              placeholder="Tool name (e.g. Cordless Drill)"
-              value={newTool.name}
-              onChange={(e) => setNewTool({ ...newTool, name: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-            <select
-              value={newTool.category}
-              onChange={(e) => setNewTool({ ...newTool, category: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            >
-              {CATEGORIES.map((c) => (
-                <option key={c.value} value={c.value}>{c.label}</option>
-              ))}
-            </select>
-            <select
-              value={newTool.condition}
-              onChange={(e) => setNewTool({ ...newTool, condition: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            >
-              {CONDITIONS.map((c) => (
-                <option key={c} value={c}>{c}</option>
-              ))}
-            </select>
-            <textarea
-              required
-              rows={3}
-              placeholder="Short description"
-              value={newTool.description}
-              onChange={(e) => setNewTool({ ...newTool, description: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-            <div className="flex gap-2">
-              <button type="submit" className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white">
-                {editingId ? "Save changes" : "Publish tool"}
-              </button>
-              {editingId ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditingId(null);
-                    setNewTool({ name: "", category: "power_tools", condition: "good", description: "" });
-                  }}
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+        {tab === "browse" ? (
+          <section>
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-display text-xl font-semibold text-zinc-900">Tool shelf</h2>
+              <div className="flex items-center gap-2.5">
+                <label htmlFor="catFilter" className="text-sm text-zinc-600">
+                  Category
+                </label>
+                <select
+                  id="catFilter"
+                  value={categoryFilter}
+                  onChange={(e) => setCategoryFilter(e.target.value)}
+                  className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900"
                 >
-                  Cancel
-                </button>
-              ) : null}
-            </div>
-          </form>
-
-          <div className="space-y-3">
-            {(myListings ?? []).map((t: any) => (
-              <div key={t._id} className="flex items-start justify-between rounded-xl border border-slate-200 bg-white p-4">
-                <div>
-                  <h3 className="font-semibold text-slate-900">{t.name}</h3>
-                  <p className="text-xs text-slate-500">{categoryLabel(t.category)} · {t.condition}</p>
-                  <p className="mt-1 text-sm text-slate-600">{t.description}</p>
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => {
-                      setEditingId(t._id);
-                      setNewTool({
-                        name: t.name,
-                        category: t.category,
-                        condition: t.condition,
-                        description: t.description,
-                      });
-                    }}
-                    className="rounded border border-slate-300 px-2.5 py-1 text-xs"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    onClick={() => deleteTool({ toolId: t._id }).then(() => notify("Listing deleted.")).catch(fail)}
-                    className="rounded border border-red-200 px-2.5 py-1 text-xs text-red-700"
-                  >
-                    Delete
-                  </button>
-                </div>
+                  <option value="all">All categories</option>
+                  {CATEGORIES.map((c) => (
+                    <option key={c.value} value={c.value}>{c.label}</option>
+                  ))}
+                </select>
               </div>
-            ))}
-          </div>
-        </section>
-      ) : null}
-
-      {tab === "my_requests" ? (
-        <LoanList loans={myRequests ?? []} mode="borrower" onRespond={respondToRequest} onReturn={markReturned} onNotify={notify} onFail={fail} />
-      ) : null}
-
-      {tab === "incoming" ? (
-        <LoanList loans={incoming ?? []} mode="lender" onRespond={respondToRequest} onReturn={markReturned} onNotify={notify} onFail={fail} />
-      ) : null}
-
-      {tab === "admin" && me.role === "admin" ? (
-        <section className="mt-6 space-y-6">
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <h2 className="font-semibold text-slate-900">Members &amp; Trusted Lender badges</h2>
-            <div className="mt-3 divide-y divide-slate-100">
-              {(adminUsers ?? []).map((u: any) => (
-                <div key={u._id} className="flex items-center justify-between py-2.5 text-sm">
-                  <div>
-                    <span className="font-medium text-slate-900">{u.displayName}</span>{" "}
-                    <span className="text-xs text-slate-500">({u.email} · {u.role})</span>
-                  </div>
-                  <button
-                    onClick={() =>
-                      setTrustedLender({ userId: u._id, trusted: !u.trustedLender })
-                        .then(() => notify("Trusted Lender status updated."))
-                        .catch(fail)
-                    }
-                    className={`rounded-lg px-3 py-1 text-xs font-medium ${
-                      u.trustedLender
-                        ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                        : "bg-slate-100 text-slate-700"
-                    }`}
-                  >
-                    {u.trustedLender ? "Trusted Lender ✓" : "Mark Trusted"}
-                  </button>
-                </div>
-              ))}
             </div>
-          </div>
-          <div>
-            <h2 className="mb-2 font-semibold text-slate-900">All loans</h2>
-            <LoanList loans={adminLoans ?? []} mode="lender" onRespond={respondToRequest} onReturn={markReturned} onNotify={notify} onFail={fail} />
-          </div>
-        </section>
-      ) : null}
+
+            {browseTools === undefined ? (
+              <div className="divide-y divide-zinc-200 border-y border-zinc-200">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="h-24 animate-pulse bg-zinc-50" />
+                ))}
+              </div>
+            ) : browseTools.length === 0 ? (
+              <div className="rounded-lg border border-dashed border-zinc-300 bg-[#F3F4F6] px-6 py-12 text-center">
+                <h3 className="text-sm font-semibold text-zinc-900">
+                  {categoryFilter === "all"
+                    ? "No tools listed in Samson Nnah's Workplace yet"
+                    : `No tools found in ${categoryLabel(categoryFilter)}`}
+                </h3>
+                <p className="mt-1 text-sm text-zinc-600">
+                  {categoryFilter === "all"
+                    ? "Publish your first tool in My listings, or run npx convex run seed:seedDemoData to load sample listings."
+                    : "Choose All categories to view other tools on the shelf."}
+                </p>
+                <button
+                  onClick={() => (categoryFilter === "all" ? setTab("my_listings") : setCategoryFilter("all"))}
+                  className="mt-4 rounded-md bg-[#0052CC] px-4 py-2 text-sm font-medium text-white hover:bg-[#0043A8]"
+                >
+                  {categoryFilter === "all" ? "List your first tool" : "Show all categories"}
+                </button>
+              </div>
+            ) : (
+              <div className="divide-y divide-zinc-200 border-y border-zinc-200">
+                {browseTools.map((t: any) => (
+                  <article key={t._id} className="flex flex-col gap-4 py-5 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="max-w-2xl">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <h3 className="text-[15px] font-semibold text-zinc-900">{t.name}</h3>
+                        <span
+                          className={`rounded px-2 py-0.5 text-xs font-medium ${
+                            t.availability === "available"
+                              ? "bg-emerald-50 text-emerald-800"
+                              : "bg-amber-50 text-amber-800"
+                          }`}
+                        >
+                          {t.availability === "available" ? "Available" : "On loan"}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-sm text-zinc-600">{t.description}</p>
+                      <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500">
+                        <span>{categoryLabel(t.category)}</span>
+                        <span className="capitalize">Condition: {t.condition}</span>
+                        <span>Owner: {t.ownerDisplayName}</span>
+                        {t.ownerTrusted ? (
+                          <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
+                            <BadgeCheck className="h-3.5 w-3.5" /> Trusted lender
+                          </span>
+                        ) : null}
+                      </p>
+                    </div>
+
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                      {t.ownerId !== me._id ? (
+                        borrowTarget === t._id ? (
+                          <div className="flex w-full flex-col gap-2 rounded-md border border-zinc-200 bg-[#F3F4F6] p-3 sm:w-72">
+                            <div className="flex gap-2">
+                              <input
+                                type="date"
+                                value={dates.startDate}
+                                onChange={(e) => setDates({ ...dates, startDate: e.target.value })}
+                                className="w-full rounded border border-zinc-300 bg-white px-2 py-1 text-xs"
+                              />
+                              <input
+                                type="date"
+                                value={dates.endDate}
+                                onChange={(e) => setDates({ ...dates, endDate: e.target.value })}
+                                className="w-full rounded border border-zinc-300 bg-white px-2 py-1 text-xs"
+                              />
+                            </div>
+                            <div className="flex gap-2">
+                              <button
+                                onClick={() => handleBorrow(t._id)}
+                                className="rounded-md bg-[#0052CC] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#0043A8]"
+                              >
+                                Send request
+                              </button>
+                              <button
+                                onClick={() => setBorrowTarget(null)}
+                                className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs text-zinc-700"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => setBorrowTarget(t._id)}
+                            className="rounded-md bg-[#0052CC] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#0043A8]"
+                          >
+                            Request to borrow
+                          </button>
+                        )
+                      ) : null}
+
+                      {me.role === "admin" ? (
+                        <button
+                          onClick={() => deleteTool({ toolId: t._id }).then(() => notify("Listing removed.")).catch(fail)}
+                          className="inline-flex items-center gap-1 rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-medium text-red-700 hover:border-red-300 hover:bg-red-50"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" /> Remove
+                        </button>
+                      ) : null}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        ) : null}
+
+        {tab === "my_listings" ? (
+          <section className="grid gap-8 md:grid-cols-[320px_1fr]">
+            <form onSubmit={handleSaveTool} className="space-y-3 self-start rounded-lg border border-zinc-200 bg-[#F3F4F6] p-5">
+              <h2 className="font-display text-lg font-semibold text-zinc-900">
+                {editingId ? "Edit tool" : "List a tool"}
+              </h2>
+              <input
+                required
+                placeholder="Tool name (for example, Cordless Drill)"
+                value={newTool.name}
+                onChange={(e) => setNewTool({ ...newTool, name: e.target.value })}
+                className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm"
+              />
+              <select
+                value={newTool.category}
+                onChange={(e) => setNewTool({ ...newTool, category: e.target.value })}
+                className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm"
+              >
+                {CATEGORIES.map((c) => (
+                  <option key={c.value} value={c.value}>{c.label}</option>
+                ))}
+              </select>
+              <select
+                value={newTool.condition}
+                onChange={(e) => setNewTool({ ...newTool, condition: e.target.value })}
+                className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm capitalize"
+              >
+                {CONDITIONS.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+              <textarea
+                required
+                rows={3}
+                placeholder="Short description"
+                value={newTool.description}
+                onChange={(e) => setNewTool({ ...newTool, description: e.target.value })}
+                className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm"
+              />
+              <div className="flex gap-2">
+                <button
+                  type="submit"
+                  className="rounded-md bg-[#0052CC] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0043A8]"
+                >
+                  {editingId ? "Save changes" : "Publish tool"}
+                </button>
+                {editingId ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingId(null);
+                      setNewTool({ name: "", category: "power_tools", condition: "good", description: "" });
+                    }}
+                    className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-700"
+                  >
+                    Cancel
+                  </button>
+                ) : null}
+              </div>
+            </form>
+
+            <div>
+              <h2 className="mb-3 font-display text-lg font-semibold text-zinc-900">Your listings</h2>
+              {(myListings ?? []).length === 0 ? (
+                <p className="rounded-lg border border-dashed border-zinc-300 bg-[#F3F4F6] px-6 py-10 text-center text-sm text-zinc-600">
+                  You have not published any tools yet.
+                </p>
+              ) : (
+                <div className="divide-y divide-zinc-200 border-y border-zinc-200">
+                  {(myListings ?? []).map((t: any) => (
+                    <div key={t._id} className="flex items-start justify-between gap-4 py-4">
+                      <div>
+                        <h3 className="text-[15px] font-semibold text-zinc-900">{t.name}</h3>
+                        <p className="mt-0.5 text-xs text-zinc-500">
+                          {categoryLabel(t.category)}, condition: {t.condition}
+                        </p>
+                        <p className="mt-1 text-sm text-zinc-600">{t.description}</p>
+                      </div>
+                      <div className="flex shrink-0 gap-2">
+                        <button
+                          onClick={() => {
+                            setEditingId(t._id);
+                            setNewTool({
+                              name: t.name,
+                              category: t.category,
+                              condition: t.condition,
+                              description: t.description,
+                            });
+                          }}
+                          className="rounded-md border border-zinc-300 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => deleteTool({ toolId: t._id }).then(() => notify("Listing deleted.")).catch(fail)}
+                          className="rounded-md border border-zinc-300 bg-white px-2.5 py-1 text-xs font-medium text-red-700 hover:border-red-300 hover:bg-red-50"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        ) : null}
+
+        {tab === "my_requests" ? (
+          <LoanList loans={myRequests ?? []} mode="borrower" onRespond={respondToRequest} onReturn={markReturned} onNotify={notify} onFail={fail} />
+        ) : null}
+
+        {tab === "incoming" ? (
+          <LoanList loans={incoming ?? []} mode="lender" onRespond={respondToRequest} onReturn={markReturned} onNotify={notify} onFail={fail} />
+        ) : null}
+
+        {tab === "admin" && me.role === "admin" ? (
+          <section className="space-y-10">
+            <div>
+              <h2 className="font-display text-xl font-semibold text-zinc-900">Members</h2>
+              <p className="mt-1 text-sm text-zinc-500">Manage Trusted Lender status across the workspace.</p>
+              <div className="mt-4 divide-y divide-zinc-200 border-y border-zinc-200">
+                {(adminUsers ?? []).map((u: any) => (
+                  <div key={u._id} className="flex flex-wrap items-center justify-between gap-3 py-3.5 text-sm">
+                    <div>
+                      <span className="font-medium text-zinc-900">{u.displayName}</span>
+                      <span className="ml-2 text-xs text-zinc-500">
+                        {u.email} ({u.role})
+                      </span>
+                    </div>
+                    <button
+                      onClick={() =>
+                        setTrustedLender({ userId: u._id, trusted: !u.trustedLender })
+                          .then(() => notify("Trusted lender status updated."))
+                          .catch(fail)
+                      }
+                      className={`rounded-md border px-3 py-1.5 text-xs font-medium transition ${
+                        u.trustedLender
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                          : "border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50"
+                      }`}
+                    >
+                      {u.trustedLender ? "Trusted lender" : "Mark trusted"}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h2 className="mb-3 font-display text-xl font-semibold text-zinc-900">All loans</h2>
+              <LoanList loans={adminLoans ?? []} mode="lender" onRespond={respondToRequest} onReturn={markReturned} onNotify={notify} onFail={fail} />
+            </div>
+          </section>
+        ) : null}
+      </main>
     </div>
   );
 }
@@ -468,56 +496,57 @@ function LoanList({
 }) {
   if (loans.length === 0) {
     return (
-      <p className="mt-6 rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
+      <p className="rounded-lg border border-dashed border-zinc-300 bg-[#F3F4F6] px-6 py-10 text-center text-sm text-zinc-600">
         No requests here yet.
       </p>
     );
   }
   return (
-    <div className="mt-6 space-y-3">
+    <div className="divide-y divide-zinc-200 border-y border-zinc-200">
       {loans.map((l) => (
-        <article key={l._id} className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <article key={l._id} className="py-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h3 className="font-semibold text-slate-900">{l.toolName}</h3>
-              <p className="text-xs text-slate-500">
-                {l.startDate} → {l.endDate} · {mode === "lender" ? `Borrower: ${l.borrowerName}` : `Lender: ${l.lenderName}`}
+              <h3 className="text-[15px] font-semibold text-zinc-900">{l.toolName}</h3>
+              <p className="mt-0.5 text-sm text-zinc-600">
+                {l.startDate} to {l.endDate} |{" "}
+                {mode === "lender" ? `Borrower: ${l.borrowerName}` : `Owner: ${l.lenderName}`}
               </p>
             </div>
-            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium capitalize text-slate-700">
+            <span className="rounded bg-zinc-100 px-2.5 py-1 text-xs font-medium capitalize text-zinc-700">
               {l.status}
             </span>
           </div>
 
           {l.lastReminderSentAt ? (
-            <p className="mt-2 text-xs text-amber-700">
+            <p className="mt-2 inline-block rounded bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-900">
               Reminder sent {formatRelativeTime(l.lastReminderSentAt)} ({l.reminderCount} total)
             </p>
           ) : null}
 
           {l.automationEvents?.length > 0 ? (
-            <ul className="mt-2 space-y-0.5 border-t border-slate-100 pt-2 text-xs text-slate-500">
+            <ul className="mt-3 space-y-1 border-l-2 border-zinc-200 pl-3 text-xs text-zinc-500">
               {l.automationEvents.map((ev: any) => (
                 <li key={ev._id}>
-                  [{ev.status}] {ev.summary} · {formatRelativeTime(ev.occurredAt)}
+                  <span className="font-medium text-zinc-700">[{ev.status}]</span> {ev.summary} ({formatRelativeTime(ev.occurredAt)})
                 </li>
               ))}
             </ul>
           ) : null}
 
           {mode === "lender" ? (
-            <div className="mt-3 flex gap-2">
+            <div className="mt-4 flex gap-2">
               {l.status === "pending" ? (
                 <>
                   <button
                     onClick={() => onRespond({ loanId: l._id, decision: "approved" }).then(() => onNotify("Request approved.")).catch(onFail)}
-                    className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white"
+                    className="rounded-md bg-[#0052CC] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0043A8]"
                   >
                     Approve
                   </button>
                   <button
                     onClick={() => onRespond({ loanId: l._id, decision: "declined" }).then(() => onNotify("Request declined.")).catch(onFail)}
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                    className="rounded-md border border-zinc-300 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
                   >
                     Decline
                   </button>
@@ -526,7 +555,7 @@ function LoanList({
               {l.status === "approved" ? (
                 <button
                   onClick={() => onReturn({ loanId: l._id }).then(() => onNotify("Marked as returned.")).catch(onFail)}
-                  className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white"
+                  className="rounded-md bg-zinc-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800"
                 >
                   Mark as returned
                 </button>

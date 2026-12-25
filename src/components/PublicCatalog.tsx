@@ -2,19 +2,8 @@
 
 import { useQuery } from "convex/react";
 import { SignInButton } from "@clerk/nextjs";
-import { Lock, RefreshCw, ShieldCheck, Wrench } from "lucide-react";
 import { api, categoryLabel } from "@/lib/convexApi";
 import { ClerkLogo, ConvexLogo, LendLoopLogo, N8nLogo, NextLogo } from "./BrandLogos";
-
-const CATEGORY_TONES: Record<string, string> = {
-  power_tools: "bg-sky-50 text-sky-700 border-sky-200",
-  garden: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  kitchen: "bg-amber-50 text-amber-700 border-amber-200",
-  camping: "bg-teal-50 text-teal-700 border-teal-200",
-  hand_tools: "bg-indigo-50 text-indigo-700 border-indigo-200",
-  automotive: "bg-rose-50 text-rose-700 border-rose-200",
-  other: "bg-slate-100 text-slate-700 border-slate-200",
-};
 
 export function PublicCatalogLive() {
   const tools = useQuery(api.tools.listPublicCatalog);
@@ -25,7 +14,7 @@ export function PublicCatalogLive() {
       loading={tools === undefined}
       signInButton={
         <SignInButton mode="modal">
-          <button className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800">
+          <button className="rounded-md bg-[#0052CC] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0043A8]">
             Sign in to lend or borrow
           </button>
         </SignInButton>
@@ -46,143 +35,168 @@ export function PublicCatalogView({
   notice?: string;
 }) {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-100/80">
-      <div className="mx-auto max-w-5xl px-6 py-8 sm:py-10">
-        <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="min-h-screen bg-white text-zinc-900">
+      <header className="border-b border-zinc-200">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-4">
           <div className="flex items-center gap-3">
-            <LendLoopLogo size={42} />
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xl font-bold tracking-tight text-slate-900">LendLoop</span>
-                <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">
-                  Samson Nnah&apos;s Workplace
-                </span>
-              </div>
-              <p className="text-xs text-slate-500">Neighborhood Tool-Lending &amp; Automated Workflows</p>
+            <LendLoopLogo size={32} />
+            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+              <span className="font-display text-lg font-bold tracking-tight text-zinc-900">
+                LendLoop
+              </span>
+              <span className="text-xs font-medium text-zinc-500">
+                Samson Nnah&apos;s Workplace
+              </span>
             </div>
           </div>
           {signInButton}
-        </header>
+        </div>
+      </header>
 
-        <section className="relative mt-8 overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 p-7 text-white shadow-lg sm:p-10">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-sky-500/20 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-20 -left-10 h-64 w-64 rounded-full bg-emerald-500/20 blur-3xl" />
-
-          <div className="relative max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-sky-200">
-              Built with Next.js, Clerk, Convex &amp; n8n
-            </span>
-            <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
-              Borrow what you need. Lend what you don&apos;t.
+      <main className="mx-auto max-w-5xl px-6">
+        <section className="grid gap-10 border-b border-zinc-200 py-14 md:grid-cols-[1.35fr_0.9fr] md:items-center md:py-20">
+          <div>
+            <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-tight text-zinc-900 sm:text-5xl">
+              Borrow what you need.
+              <br />
+              Lend what you don&apos;t.
             </h1>
-            <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
-              A secure neighborhood tool-lending board engineered in <strong className="text-white">Samson Nnah&apos;s Workplace</strong> with server-side RBAC, public data minimization, bidirectional HMAC-SHA256 webhooks, and idempotent overdue reminders powered by n8n.
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-zinc-600">
+              A shared neighborhood tool shelf created in Samson Nnah&apos;s Workplace. Browse what is on the shelf without signing in, then sign in to list tools, request dates, and approve loans with server-enforced permissions.
             </p>
-
-            <div className="mt-6 grid gap-3 sm:grid-cols-3">
-              <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs text-slate-200">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" />
-                <span>Server-side RBAC</span>
-              </div>
-              <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs text-slate-200">
-                <Lock className="h-4 w-4 shrink-0 text-sky-400" />
-                <span>HMAC-SHA256 Webhooks</span>
-              </div>
-              <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs text-slate-200">
-                <RefreshCw className="h-4 w-4 shrink-0 text-rose-400" />
-                <span>Idempotent n8n Reminders</span>
+            <div className="mt-7 flex flex-wrap items-center gap-5">
+              {signInButton}
+              <div className="flex flex-wrap items-center gap-4 border-l border-zinc-200 pl-5">
+                <NextLogo />
+                <ClerkLogo />
+                <ConvexLogo />
               </div>
             </div>
           </div>
-        </section>
 
-        <section className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 shadow-xs">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Powered by
-          </span>
-          <div className="flex flex-wrap items-center gap-5 sm:gap-7">
-            <NextLogo />
-            <ClerkLogo />
-            <ConvexLogo />
-            <div className="rounded-lg border border-rose-200 bg-rose-50/70 px-2.5 py-1">
+          <aside className="rounded-xl border border-zinc-200 bg-[#F3F4F6] p-6">
+            <div className="flex items-center justify-between border-b border-zinc-200 pb-4">
               <N8nLogo />
+              <span className="text-xs font-medium text-zinc-600">Automated workflows</span>
             </div>
-          </div>
+            <dl className="mt-4 space-y-4 text-sm">
+              <div>
+                <dt className="font-semibold text-zinc-900">Request notifications</dt>
+                <dd className="mt-0.5 text-zinc-600">
+                  Loan requests and status changes dispatch HMAC-SHA256 signed webhooks with replay protection.
+                </dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-zinc-900">Daily overdue reminders</dt>
+                <dd className="mt-0.5 text-zinc-600">
+                  A scheduled job checks overdue loans, notifies borrowers, and records idempotent acknowledgements.
+                </dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-zinc-900">Visible failure alerts</dt>
+                <dd className="mt-0.5 text-zinc-600">
+                  Retries and a dedicated error handler keep failed deliveries visible on every loan record.
+                </dd>
+              </div>
+            </dl>
+          </aside>
         </section>
 
         {notice ? (
-          <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <div className="mt-8 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
             {notice}
           </div>
         ) : null}
 
-        <section className="mt-8">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Wrench className="h-4 w-4 text-slate-700" />
-              <h2 className="text-lg font-semibold text-slate-900">Available neighborhood tools</h2>
+        <section className="py-12">
+          <div className="flex flex-wrap items-end justify-between gap-2 pb-4">
+            <div>
+              <h2 className="font-display text-2xl font-semibold tracking-tight text-zinc-900">
+                Tool shelf
+              </h2>
+              <p className="mt-1 text-sm text-zinc-500">
+                Public read-only view. Owner names and contact details stay hidden until sign-in.
+              </p>
             </div>
-            <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-600">
-              Read-only preview · No owner details exposed
-            </span>
+            {!loading ? (
+              <span className="text-sm font-medium text-zinc-500">
+                {tools.length} {tools.length === 1 ? "item" : "items"} listed
+              </span>
+            ) : null}
           </div>
 
           {loading ? (
-            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="h-20 animate-pulse rounded-2xl border border-slate-200 bg-slate-100" />
+            <div className="divide-y divide-zinc-200 border-y border-zinc-200">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="h-14 animate-pulse bg-zinc-50" />
               ))}
             </div>
           ) : tools.length === 0 ? (
-            <div className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-              <LendLoopLogo size={40} />
-              <p className="mt-3 text-sm font-medium text-slate-900">No neighborhood tools listed yet</p>
-              <p className="mt-1 text-xs text-slate-500">
-                Sign in to publish the first listing, or run <code className="rounded bg-slate-100 px-1.5 py-0.5">npx convex run seed:seedDemoData</code> to load sample tools.
+            <div className="rounded-lg border border-dashed border-zinc-300 bg-[#F3F4F6] px-6 py-12 text-center">
+              <p className="text-sm font-semibold text-zinc-900">No tools are on the shelf yet</p>
+              <p className="mt-1 text-sm text-zinc-600">
+                Sign in to publish a listing, or run{" "}
+                <code className="rounded bg-white px-1.5 py-0.5 text-xs text-zinc-800 border border-zinc-200">
+                  npx convex run seed:seedDemoData
+                </code>{" "}
+                to load sample tools.
               </p>
             </div>
           ) : (
-            <ul className="mt-4 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-              {tools.map((tool) => {
-                const tone = CATEGORY_TONES[tool.category] ?? CATEGORY_TONES.other;
-                return (
-                  <li
-                    key={tool._id}
-                    className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md"
-                  >
-                    <span className="text-sm font-semibold text-slate-900">{tool.name}</span>
-                    <div>
-                      <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium ${tone}`}>
-                        {categoryLabel(tool.category)}
-                      </span>
-                    </div>
-                  </li>
-                );
-              })}
+            <ul className="divide-y divide-zinc-200 border-y border-zinc-200">
+              {tools.map((tool) => (
+                <li
+                  key={tool._id}
+                  className="flex items-center justify-between gap-4 px-2 py-4 transition hover:bg-zinc-50"
+                >
+                  <span className="text-[15px] font-medium text-zinc-900">{tool.name}</span>
+                  <span className="shrink-0 text-sm text-zinc-500">
+                    {categoryLabel(tool.category)}
+                  </span>
+                </li>
+              ))}
             </ul>
           )}
         </section>
+      </main>
 
-        <footer className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row">
-          <div className="flex items-center gap-2">
-            <LendLoopLogo size={20} />
+      <footer className="border-t border-zinc-200 bg-[#F3F4F6]">
+        <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-4 px-6 py-8 text-sm text-zinc-600 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-2.5">
+            <LendLoopLogo size={22} />
             <span>
-              <strong className="text-slate-700">Samson Nnah&apos;s Workplace</strong> · LendLoop Neighborhood Tool-Lending Board
+              <strong className="font-semibold text-zinc-900">Samson Nnah&apos;s Workplace</strong>{" "}
+              <span className="text-zinc-500">LendLoop tool library</span>
             </span>
           </div>
-          <div className="flex items-center gap-4">
-            <a href="https://samsonnnah.name.ng/" target="_blank" rel="noreferrer" className="hover:text-slate-900">
+          <nav className="flex flex-wrap items-center gap-5">
+            <a
+              href="https://samsonnnah.name.ng/"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-zinc-900"
+            >
               Portfolio
             </a>
-            <a href="https://github.com/samoskillxteam" target="_blank" rel="noreferrer" className="hover:text-slate-900">
+            <a
+              href="https://github.com/samoskillxteam"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-zinc-900"
+            >
               GitHub
             </a>
-            <a href="https://www.linkedin.com/in/samsonnnah/" target="_blank" rel="noreferrer" className="hover:text-slate-900">
+            <a
+              href="https://www.linkedin.com/in/samsonnnah/"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-zinc-900"
+            >
               LinkedIn
             </a>
-          </div>
-        </footer>
-      </div>
+          </nav>
+        </div>
+      </footer>
     </div>
   );
 }
