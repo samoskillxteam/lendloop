@@ -28,7 +28,7 @@ It demonstrates server-enforced role-based access control (RBAC), strict public/
 
 ## Core Features
 
-> **Samson Nnah's Workplace** — designed and implemented by Samson C. A. Nnah (`https://samsonnnah.name.ng/`).
+> **Samson Nnah's Workplace** - designed and implemented by Samson C. A. Nnah (`https://samsonnnah.name.ng/`).
 
 ### Public Read-Only Experience (`/`)
 - Displays available neighborhood tools fetched via `tools.listPublicCatalog`.
